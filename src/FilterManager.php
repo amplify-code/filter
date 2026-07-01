@@ -378,27 +378,59 @@ abstract class FilterManager {
     }
 
 
+    private $routesHydrated = false;
+
     public function addRoute($key, $route) {
         $this->routes[$key] = $route;
         return $this;
     }
 
     public function getRoute($key) {
-        return $this->routes[$key];
+        $this->hydrateRoutes();
+        return $this->routes[$key] ?? null;
     }
 
     public function getRouteUri($key) {
+        $this->hydrateRoutes();
         if(isset($this->routes[$key])) {
             return '/' . $this->routes[$key]->uri;
         }
     }
 
     public function getRouteUris() {
+        $this->hydrateRoutes();
         $uris = [];
         foreach($this->routes as $key => $route) {
             $uris[$key] = '/' . $route->uri;
         }
         return $uris;
+    }
+
+    /**
+     * When routes are cached, the `Route::filter()` macro that registers this
+     * manager's routes (and calls addRoute()) is not executed at request time,
+     * so $this->routes is empty. The routes are tagged with `_filterManager` /
+     * `_filterKey` defaults, which ARE serialised into the route cache, so we
+     * can recover them by scanning the route collection.
+     */
+    protected function hydrateRoutes() {
+        if($this->routesHydrated) {
+            return;
+        }
+        $this->routesHydrated = true;
+
+        foreach(app('router')->getRoutes() as $route) {
+            $defaults = $route->defaults ?? [];
+            if(($defaults['_filterManager'] ?? null) !== static::class) {
+                continue;
+            }
+            $key = $defaults['_filterKey'] ?? null;
+            // Routes registered directly via addRoute() (uncached requests)
+            // take precedence over anything discovered here.
+            if($key !== null && !isset($this->routes[$key])) {
+                $this->routes[$key] = $route;
+            }
+        }
     }
 
 }

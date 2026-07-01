@@ -111,6 +111,7 @@ class FilterServiceProvider extends ServiceProvider
                     $ctrl = new \AmplifyCode\Filter\Controllers\FilterController();
                     return $ctrl->loadpage($fm);
                 })->name($nameprefix . 'filter.' . $segment . '.loadpage')
+                    ->defaults('_filterManager', $fmCls)->defaults('_filterKey', 'loadpage')
             );
 
           
@@ -124,6 +125,7 @@ class FilterServiceProvider extends ServiceProvider
                             'data' => $fm->columnToList($column),
                         ];
                     })->name($nameprefix . 'filter.' . $segment . '.copy-column')
+                        ->defaults('_filterManager', $fmCls)->defaults('_filterKey', 'copy-column')
                 );
             }
 
@@ -143,6 +145,7 @@ class FilterServiceProvider extends ServiceProvider
                         ];
                     }
                 })->name($nameprefix . 'filter.' . $segment . '.copy')
+                    ->defaults('_filterManager', $fmCls)->defaults('_filterKey', 'copy')
             );
 
 
@@ -154,6 +157,7 @@ class FilterServiceProvider extends ServiceProvider
                         $ctrl = new \AmplifyCode\Filter\Controllers\FilterController();
                         return $ctrl->export($fm, $exporter);
                     })->name($nameprefix . 'filter.' . $segment . '.export')
+                        ->defaults('_filterManager', $fmCls)->defaults('_filterKey', 'export')
                 );
             }
 
