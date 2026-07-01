@@ -380,6 +380,12 @@ abstract class FilterManager {
 
     private $routesHydrated = false;
 
+    /**
+     * Add a route into the FilterManager's route cache. This method is no
+     * longer used internally as all routes are cached in hydrateRoutes()
+     * 
+     * @deprecated
+     */
     public function addRoute($key, $route) {
         $this->routes[$key] = $route;
         return $this;
@@ -408,8 +414,8 @@ abstract class FilterManager {
 
     /**
      * When routes are cached, the `Route::filter()` macro that registers this
-     * manager's routes (and calls addRoute()) is not executed at request time,
-     * so $this->routes is empty. The routes are tagged with `_filterManager` /
+     * manager's routes is not executed at request time, so $this->routes cannot
+     * be populated there. The routes are tagged with `_filterManager` /
      * `_filterKey` defaults, which ARE serialised into the route cache, so we
      * can recover them by scanning the route collection.
      */
