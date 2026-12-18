@@ -311,17 +311,28 @@ abstract class FilterManager {
 
     static function getPage($data=[], $page=1) {
 
+        // A filter view renders several components (view, counter, page,
+        // paginator) that each ask for the same page. Cache the result for the
+        // current request so the count and page queries only run once.
+        $key = 'amplifycode.filter.page.' . md5(static::class . '|' . json_encode([$data, $page ?? 1], JSON_PARTIAL_OUTPUT_ON_ERROR));
+
+        $cache = request()->attributes;
+
+        if($cache->has($key)) {
+            return $cache->get($key);
+        }
+
         $fm = static::getInstance();
 
         $q = $fm->apply($data);
-
-        // dump($page);
 
         if($fm->pagesize > 0) {
             $items = $q->paginate($fm->pagesize, ['*'], $fm->page_variable, $page ?? 1);
         } else {
             $items = $q->get();
         }
+
+        $cache->set($key, $items);
 
         return $items;
     
