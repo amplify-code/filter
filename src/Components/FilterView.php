@@ -22,7 +22,7 @@ class FilterView extends Component
     public function __construct($filterManager) {
 
         $this->filterManager = $filterManager;
-        $this->items = $this->filterManager::getPage(request()->all(), request()->page);
+        $this->items = $this->filterManager::getPage(request()->all(), request()->{$filterManager::getPageVariable()});
         $this->uris = $this->filterManager::getInstance()->getRouteUris();
         $this->values = $this->filterManager::getInstance()->filterdata;
 
